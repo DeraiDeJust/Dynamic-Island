@@ -1,0 +1,47 @@
+# .NET / Visual Studio / Build Outputs
+[Bb]in/
+[Oo]bj/
+publish/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]uild/
+bld/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+TestResults/
+*.nupkg
+*.snupkg
+*.pdb
+*.exe
+*.dll
+
+# Logs & Runtime Debug Outputs
+*.log
+err.log
+live_state.txt
+marquee_log.txt
+
+# Temporary Root Render/Debug Snapshots (curated README screenshots live in screenshots/)
+/actual_screen_*.png
+/dropshadow_comparison.png
+/lyric_fade_*.png
+/preview_*.png
+/state1_compact.png
+/state2_hover.png
+/state3_full.png
+/test_window_render.png
+
+# IDE & OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

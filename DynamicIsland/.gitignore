@@ -1,0 +1,11 @@
+# Build outputs & publish artifacts
+[Bb]in/
+[Oo]bj/
+publish/
+*.user
+*.suo
+.vs/
+
+# Runtime logs
+*.log
+err.log

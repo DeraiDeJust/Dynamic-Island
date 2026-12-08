@@ -1,0 +1,742 @@
+<Window x:Class="DynamicIsland.IslandWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:DynamicIsland"
+        mc:Ignorable="d"
+        Title="Dynamic Island" 
+        Height="260" Width="840"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="{x:Null}"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        WindowStartupLocation="Manual"
+        Top="-25"
+        FontFamily="Segoe UI, -apple-system, Arial"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.BitmapScalingMode="Fant"
+        RenderOptions.EdgeMode="Unspecified"
+        Loaded="Window_Loaded">
+
+    <Window.Resources>
+        <!-- Sleek Modern Slider Track & Thumb (Compact) -->
+        <Style x:Key="IslandSliderRepeatTrack" TargetType="{x:Type RepeatButton}">
+            <Setter Property="OverridesDefaultStyle" Value="true"/>
+            <Setter Property="IsTabStop" Value="false"/>
+            <Setter Property="Focusable" Value="false"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="1.2" Height="2.5"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="IslandSliderThumb" TargetType="{x:Type Thumb}">
+            <Setter Property="OverridesDefaultStyle" Value="true"/>
+            <Setter Property="IsTabStop" Value="false"/>
+            <Setter Property="Focusable" Value="false"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                        <Ellipse Width="7" Height="7" Fill="#FFFFFF">
+                            <Ellipse.Effect>
+                                <DropShadowEffect Color="#000000" BlurRadius="2" ShadowDepth="1" Opacity="0.5"/>
+                            </Ellipse.Effect>
+                        </Ellipse>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="IslandSlider" TargetType="{x:Type Slider}">
+            <Setter Property="Stylus.IsPressAndHoldEnabled" Value="false"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Slider}">
+                        <Grid VerticalAlignment="Center" Height="12">
+                            <!-- Inactive Track -->
+                            <Border Height="2.5" Background="#1C1C20" CornerRadius="1.2" Margin="3,0"/>
+                            <!-- Track & Thumb -->
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource IslandSliderRepeatTrack}" 
+                                                  Background="#FFFFFF"
+                                                  Command="{x:Static Slider.DecreaseLarge}"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource IslandSliderThumb}"/>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource IslandSliderRepeatTrack}" 
+                                                  Background="Transparent"
+                                                  Command="{x:Static Slider.IncreaseLarge}"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Apple Style A: Primary Play/Pause Hero Button (Solid White Circle with Black Vector Icon) -->
+        <Style x:Key="PlayPauseHeroBtn" TargetType="Button">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBorder" Background="{TemplateBinding Background}" CornerRadius="14" Width="28" Height="28"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="1.0" ScaleY="1.0"/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#F4F4F5"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#E4E4E7"/>
+                                <Setter TargetName="btnBorder" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.92" ScaleY="0.92"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary Media Icon Button (Prev, Next, Fold: Tactile Micro-Interaction) -->
+        <Style x:Key="MediaSecondaryBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#A1A1AA"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="btnBorder" Background="{TemplateBinding Background}" CornerRadius="12" Width="24" Height="24"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="1.0" ScaleY="1.0"/>
+                            </Border.RenderTransform>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#1C1C22"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="btnBorder" Property="Background" Value="#121216"/>
+                                <Setter TargetName="btnBorder" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.92" ScaleY="0.92"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Backward Compatibility Alias -->
+        <Style x:Key="MediaIconBtn" TargetType="Button" BasedOn="{StaticResource MediaSecondaryBtn}"/>
+    </Window.Resources>
+
+    <Grid Background="{x:Null}">
+        <!-- Motion Root: Container bersama untuk Shadow, Glow, dan Island Body agar meregang serentak saat tarikan elastis -->
+        <Grid x:Name="IslandMotionRoot"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Top"
+              Margin="0,25,0,0"
+              RenderTransformOrigin="0.5,0">
+            <Grid.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="IslandScale" ScaleX="1.0" ScaleY="1.0"/>
+                    <TranslateTransform x:Name="IslandTranslate" X="0" Y="0"/>
+                </TransformGroup>
+            </Grid.RenderTransform>
+
+            <!-- Layer 0a (Behind Notch): 3D Outer Drop Shadow (Jatuh ke wallpaper di belakang Dynamic Island) -->
+            <Path x:Name="NotchShadowPath" 
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Top"
+                  Fill="#000000"
+                  IsHitTestVisible="False"
+                  RenderOptions.EdgeMode="Unspecified">
+                <Path.Effect>
+                    <DropShadowEffect Color="#000000" 
+                                      BlurRadius="22" 
+                                      ShadowDepth="5" 
+                                      Direction="270" 
+                                      Opacity="0.75" 
+                                      RenderingBias="Performance"/>
+                </Path.Effect>
+            </Path>
+
+            <!-- Layer 0b (Behind Notch): Radiant Ambient Aurora Glow (Unclipped Root Canvas, Default Ambient Glow & Expanded on Hover) -->
+            <Path x:Name="NotchGlowPath" 
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Top"
+                  StrokeThickness="10"
+                  StrokeLineJoin="Round"
+                  Opacity="0.38"
+                  IsHitTestVisible="False"
+                  RenderOptions.EdgeMode="Unspecified">
+                <Path.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1" SpreadMethod="Repeat">
+                        <LinearGradientBrush.RelativeTransform>
+                            <TranslateTransform x:Name="GlowFillTransform" X="0" Y="0"/>
+                        </LinearGradientBrush.RelativeTransform>
+                        <GradientStop Color="#38BDF8" Offset="0.0"/>
+                        <GradientStop Color="#818CF8" Offset="0.25"/>
+                        <GradientStop Color="#A855F7" Offset="0.5"/>
+                        <GradientStop Color="#EC4899" Offset="0.75"/>
+                        <GradientStop Color="#38BDF8" Offset="1.0"/>
+                    </LinearGradientBrush>
+                </Path.Fill>
+                <Path.Stroke>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1" SpreadMethod="Repeat">
+                        <LinearGradientBrush.RelativeTransform>
+                            <TranslateTransform x:Name="GlowStrokeTransform" X="0" Y="0"/>
+                        </LinearGradientBrush.RelativeTransform>
+                        <GradientStop Color="#38BDF8" Offset="0.0"/>
+                        <GradientStop Color="#818CF8" Offset="0.25"/>
+                        <GradientStop Color="#A855F7" Offset="0.5"/>
+                        <GradientStop Color="#EC4899" Offset="0.75"/>
+                        <GradientStop Color="#38BDF8" Offset="1.0"/>
+                    </LinearGradientBrush>
+                </Path.Stroke>
+                <Path.Effect>
+                    <BlurEffect x:Name="GlowBlur" Radius="24" KernelType="Gaussian" RenderingBias="Performance"/>
+                </Path.Effect>
+            </Path>
+
+            <!-- Dynamic Island Outer Shell with Concave Top Ears and Rounded Bottom Corners -->
+            <Grid x:Name="IslandContainer"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Top"
+                  Background="Transparent"
+                  Cursor="Hand"
+                  PreviewMouseLeftButtonDown="IslandContainer_PreviewMouseLeftButtonDown"
+                  PreviewMouseMove="IslandContainer_PreviewMouseMove"
+                  PreviewMouseLeftButtonUp="IslandContainer_PreviewMouseLeftButtonUp"
+                  MouseEnter="IslandContainer_MouseEnter"
+                  MouseLeave="IslandContainer_MouseLeave"
+                  MouseLeftButtonUp="IslandContainer_MouseLeftButtonUp"
+                  MouseRightButtonUp="IslandContainer_MouseRightButtonUp">
+
+            <!-- Layer 1: Solid Pitch Black Fill (#000000) -->
+            <Path x:Name="NotchFillPath" 
+                  Fill="#000000" 
+                  RenderOptions.EdgeMode="Unspecified"/>
+
+            <!-- Layer 2: 1px Dark Obsidian Stroke along Ears and Bottom Edge (Default Base) -->
+            <Path x:Name="NotchStrokePath" 
+                  Stroke="#18181B" 
+                  StrokeThickness="1" 
+                  RenderOptions.EdgeMode="Unspecified"/>
+
+            <!-- Inner Content Area (Background={x:Null} agar TIDAK menimpa sudut lengkung notch!) -->
+            <Grid x:Name="NotchContentGrid" 
+                  HorizontalAlignment="Center" 
+                  VerticalAlignment="Top" 
+                  Background="{x:Null}"
+                  RenderOptions.ClearTypeHint="Enabled"
+                  TextOptions.TextFormattingMode="Display"
+                  TextOptions.TextRenderingMode="ClearType">
+
+                <!-- ================= STATE 1: IDLE COMPANION - PURE EXPRESSIVE DIGITAL EYES (COMPACT 100 x 26) ================= -->
+                <Grid x:Name="State1Grid" Visibility="Visible" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{x:Null}" ClipToBounds="False">
+                    <!-- Eye & Micro-Particle Root -->
+                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="False">
+                        <!-- Pure 2 Expressive Vector Eyes -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <!-- Left Eye Root (Capsule Bar + Upward Smiling Arc) -->
+                            <Grid Width="14" Height="14" Margin="0,0,4,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <!-- Capsule Bar (Standby, Sleep, Shocked) -->
+                                <Border x:Name="EyeLeft" 
+                                        Width="12" Height="2.2" 
+                                        Background="#C084FC" 
+                                        CornerRadius="1.1" 
+                                        HorizontalAlignment="Center" 
+                                        VerticalAlignment="Center" 
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.Effect>
+                                        <DropShadowEffect x:Name="EyeLeftGlow" Color="#C084FC" BlurRadius="8" ShadowDepth="0" Opacity="0.85"/>
+                                    </Border.Effect>
+                                    <Border.RenderTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform x:Name="EyeLeftScale" ScaleX="1.0" ScaleY="1.0"/>
+                                            <TranslateTransform x:Name="EyeLeftTranslate" X="0" Y="0"/>
+                                            <RotateTransform x:Name="EyeLeftRotate" Angle="0"/>
+                                        </TransformGroup>
+                                    </Border.RenderTransform>
+                                </Border>
+
+                                <!-- True Upward Smiling Arc (Happy ◠) -->
+                                <Path x:Name="EyeLeftArc" 
+                                      Data="M 0,5.5 C 1.5,0.5 9.5,0.5 11,5.5" 
+                                      Stroke="#C084FC" 
+                                      StrokeThickness="2.4" 
+                                      StrokeStartLineCap="Round" 
+                                      StrokeEndLineCap="Round"
+                                      HorizontalAlignment="Center" 
+                                      VerticalAlignment="Center" 
+                                      Opacity="0" 
+                                      RenderTransformOrigin="0.5,0.5">
+                                    <Path.Effect>
+                                        <DropShadowEffect Color="#C084FC" BlurRadius="7" ShadowDepth="0" Opacity="0.85"/>
+                                    </Path.Effect>
+                                    <Path.RenderTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform x:Name="EyeLeftArcScale" ScaleX="1.0" ScaleY="1.0"/>
+                                            <TranslateTransform x:Name="EyeLeftArcTranslate" X="0" Y="0"/>
+                                        </TransformGroup>
+                                    </Path.RenderTransform>
+                                </Path>
+                            </Grid>
+
+                            <!-- Right Eye Root (Capsule Bar + Upward Smiling Arc) -->
+                            <Grid Width="14" Height="14" Margin="4,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <!-- Capsule Bar (Standby, Sleep, Shocked, Wink) -->
+                                <Border x:Name="EyeRight" 
+                                        Width="12" Height="2.2" 
+                                        Background="#C084FC" 
+                                        CornerRadius="1.1" 
+                                        HorizontalAlignment="Center" 
+                                        VerticalAlignment="Center" 
+                                        RenderTransformOrigin="0.5,0.5">
+                                    <Border.Effect>
+                                        <DropShadowEffect x:Name="EyeRightGlow" Color="#C084FC" BlurRadius="8" ShadowDepth="0" Opacity="0.85"/>
+                                    </Border.Effect>
+                                    <Border.RenderTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform x:Name="EyeRightScale" ScaleX="1.0" ScaleY="1.0"/>
+                                            <TranslateTransform x:Name="EyeRightTranslate" X="0" Y="0"/>
+                                            <RotateTransform x:Name="EyeRightRotate" Angle="0"/>
+                                        </TransformGroup>
+                                    </Border.RenderTransform>
+                                </Border>
+
+                                <!-- True Upward Smiling Arc (Happy ◠) -->
+                                <Path x:Name="EyeRightArc" 
+                                      Data="M 0,5.5 C 1.5,0.5 9.5,0.5 11,5.5" 
+                                      Stroke="#C084FC" 
+                                      StrokeThickness="2.4" 
+                                      StrokeStartLineCap="Round" 
+                                      StrokeEndLineCap="Round"
+                                      HorizontalAlignment="Center" 
+                                      VerticalAlignment="Center" 
+                                      Opacity="0" 
+                                      RenderTransformOrigin="0.5,0.5">
+                                    <Path.Effect>
+                                        <DropShadowEffect Color="#C084FC" BlurRadius="7" ShadowDepth="0" Opacity="0.85"/>
+                                    </Path.Effect>
+                                    <Path.RenderTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform x:Name="EyeRightArcScale" ScaleX="1.0" ScaleY="1.0"/>
+                                            <TranslateTransform x:Name="EyeRightArcTranslate" X="0" Y="0"/>
+                                        </TransformGroup>
+                                    </Path.RenderTransform>
+                                </Path>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Micro-Particle Canvas Overlay (Collision-Free Outer Zoning) -->
+                        <Canvas x:Name="ParticleCanvas" ClipToBounds="False" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <!-- Zzz Particle 1 (Small - Right Outer Temple) -->
+                            <TextBlock x:Name="ParticleZ1" Text="z" FontSize="9" FontWeight="Bold" FontFamily="Segoe UI" Foreground="#C084FC"
+                                       Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="#C084FC" BlurRadius="5" ShadowDepth="0" Opacity="0.8"/>
+                                </TextBlock.Effect>
+                                <TextBlock.RenderTransform>
+                                    <TransformGroup>
+                                        <TranslateTransform x:Name="TransZ1" X="24" Y="-6"/>
+                                        <ScaleTransform x:Name="ScaleZ1" ScaleX="0.6" ScaleY="0.6"/>
+                                    </TransformGroup>
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+
+                            <!-- Zzz Particle 2 (Medium - Higher Right Temple) -->
+                            <TextBlock x:Name="ParticleZ2" Text="Z" FontSize="11" FontWeight="Bold" FontFamily="Segoe UI" Foreground="#D8B4FE"
+                                       Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="#C084FC" BlurRadius="6" ShadowDepth="0" Opacity="0.8"/>
+                                </TextBlock.Effect>
+                                <TextBlock.RenderTransform>
+                                    <TransformGroup>
+                                        <TranslateTransform x:Name="TransZ2" X="30" Y="-10"/>
+                                        <ScaleTransform x:Name="ScaleZ2" ScaleX="0.6" ScaleY="0.6"/>
+                                    </TransformGroup>
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+
+                            <!-- Sparkle Star (Single Subtle Shimmer at Upper Right: ✦) -->
+                            <TextBlock x:Name="ParticleSparkleR" Text="✦" FontSize="10" Foreground="#E9D5FF"
+                                       Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="#C084FC" BlurRadius="4" ShadowDepth="0" Opacity="0.8"/>
+                                </TextBlock.Effect>
+                                <TextBlock.RenderTransform>
+                                    <TransformGroup>
+                                        <TranslateTransform x:Name="TransSparkleR" X="23" Y="-8"/>
+                                        <ScaleTransform x:Name="ScaleSparkleR" ScaleX="1.0" ScaleY="1.0"/>
+                                    </TransformGroup>
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+
+                            <!-- Micro Heart (Right Outer Temple Pop for Wink: ♥) -->
+                            <TextBlock x:Name="ParticleHeart" Text="♥" FontSize="15" FontWeight="Bold" Foreground="#F472B6"
+                                       Opacity="0" RenderTransformOrigin="0.5,0.5">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="#F472B6" BlurRadius="7" ShadowDepth="0" Opacity="0.95"/>
+                                </TextBlock.Effect>
+                                <TextBlock.RenderTransform>
+                                    <TransformGroup>
+                                        <TranslateTransform x:Name="TransHeart" X="26" Y="-6"/>
+                                        <ScaleTransform x:Name="ScaleHeart" ScaleX="1.0" ScaleY="1.0"/>
+                                    </TransformGroup>
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+
+                            <!-- Sweatdrop Vector (Right Outer Temple for Shocked / Drag: Subtle Cute Petite Teardrop) -->
+                            <Path x:Name="ParticleSweat"
+                                  Data="M 2.75,0 C 1.4,1.8 0,3.8 0,5.6 C 0,7.3 1.2,8.5 2.75,8.5 C 4.3,8.5 5.5,7.3 5.5,5.6 C 5.5,3.8 4.1,1.8 2.75,0 Z"
+                                  Fill="#38BDF8"
+                                  Width="5.5" Height="8.5"
+                                  Opacity="0"
+                                  RenderTransformOrigin="0.5,0.5">
+                                <Path.Effect>
+                                    <DropShadowEffect Color="#38BDF8" BlurRadius="4" ShadowDepth="0" Opacity="0.9"/>
+                                </Path.Effect>
+                                <Path.RenderTransform>
+                                    <TransformGroup>
+                                        <RotateTransform x:Name="RotateSweat" Angle="-14"/>
+                                        <TranslateTransform x:Name="TransSweat" X="22.5" Y="-7"/>
+                                        <ScaleTransform x:Name="ScaleSweat" ScaleX="1.0" ScaleY="1.0"/>
+                                    </TransformGroup>
+                                </Path.RenderTransform>
+                            </Path>
+                        </Canvas>
+                    </Grid>
+                </Grid>
+
+                <!-- ================= STATE 2: PLAYING & LYRICS PILL (320 x 46) ================= -->
+                <Grid x:Name="State2Grid" Visibility="Collapsed" Margin="14,0,12,0" Background="{x:Null}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>  <!-- Multi-line Lyric Text -->
+                        <ColumnDefinition Width="26"/> <!-- Smooth Animated Audio Spectrum -->
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Active Lyric Display in State 2 (Multi-line Auto-Wrap 2 Baris, Zero Marquee, 100% Utuh) -->
+                    <Grid Grid.Column="0" x:Name="MarqueeContainer" VerticalAlignment="Center" Margin="0,0,8,0" Background="{x:Null}" RenderOptions.ClearTypeHint="Enabled">
+                        <TextBlock x:Name="TxtMiniTitle1" 
+                                   Text="Menunggu musik..." 
+                                   FontSize="12" 
+                                   FontWeight="SemiBold" 
+                                   Foreground="#F4F4F5" 
+                                   TextWrapping="Wrap" 
+                                   MaxHeight="34" 
+                                   LineHeight="16" 
+                                   LineStackingStrategy="BlockLineHeight" 
+                                   TextAlignment="Left" 
+                                   VerticalAlignment="Center"/>
+
+                        <Border x:Name="FadeLeftOverlay" Visibility="Collapsed"/>
+                        <Border x:Name="FadeRightOverlay" Visibility="Collapsed"/>
+                    </Grid>
+
+                    <!-- Equalizer Wave Spectrum (4 Smooth Animated Bars) -->
+                    <StackPanel Grid.Column="1" x:Name="PanelWaveEqualizer" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,0">
+                        <Border x:Name="WaveBar1" Width="2.2" Height="4" Background="#38BDF8" CornerRadius="1.1" Margin="1.2,0" VerticalAlignment="Center"/>
+                        <Border x:Name="WaveBar2" Width="2.2" Height="4" Background="#818CF8" CornerRadius="1.1" Margin="1.2,0" VerticalAlignment="Center"/>
+                        <Border x:Name="WaveBar3" Width="2.2" Height="4" Background="#A855F7" CornerRadius="1.1" Margin="1.2,0" VerticalAlignment="Center"/>
+                        <Border x:Name="WaveBar4" Width="2.2" Height="4" Background="#EC4899" CornerRadius="1.1" Margin="1.2,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ================= STATE 3: FULL ISLAND (COMPACT 2-COLUMN LAYOUT) ================= -->
+                <Grid x:Name="State3Grid" Visibility="Collapsed" Margin="14,6,14,6" Background="{x:Null}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="195"/> <!-- Left: Cover, Info, Scrubber, Controls -->
+                        <ColumnDefinition Width="16"/>  <!-- Spacing / Divider -->
+                        <ColumnDefinition Width="*"/>   <!-- Right: 3-line Lyrics -->
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LEFT COLUMN -->
+                    <Grid Grid.Column="0" VerticalAlignment="Center">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/> <!-- Cover Art + Title/Artist -->
+                            <RowDefinition Height="Auto"/> <!-- Scrubber & Timers -->
+                            <RowDefinition Height="Auto"/> <!-- Media Controls -->
+                        </Grid.RowDefinitions>
+
+                        <!-- Row 0: Artwork + Titles -->
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Artwork (Clickable: folds back to State 1 as requested!) -->
+                            <Button x:Name="BtnAlbumArtFold" Grid.Column="0" 
+                                    Click="BtnFoldToState1_Click"
+                                    Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand"
+                                    ToolTip="Klik cover lagu untuk melipat Dynamic Island">
+                                <Border CornerRadius="8" Width="38" Height="38" Margin="0,0,9,0"
+                                        Background="#121215" BorderBrush="#1C1C20" BorderThickness="1" ClipToBounds="True">
+                                    <Grid>
+                                        <Image x:Name="ImgFullThumb" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="Fant"/>
+                                        <Border x:Name="ArtFoldOverlay" Background="#50000000" Opacity="0" CornerRadius="8">
+                                            <Path Data="M2 6.5 L5.5 3 L9 6.5" Stroke="#FFFFFF" StrokeThickness="1.6" 
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" Width="10" Height="8"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </Button>
+
+                            <!-- Title & Artist (Full Display with Auto-Marquee) -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Background="{x:Null}" RenderOptions.ClearTypeHint="Enabled">
+                                <Grid x:Name="TitleContainer" ClipToBounds="True" Height="20" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtFullTitle" Text="Adam" FontSize="13" FontWeight="SemiBold" 
+                                               Foreground="#FFFFFF" TextWrapping="NoWrap"
+                                               HorizontalAlignment="Left"
+                                               VerticalAlignment="Center">
+                                        <TextBlock.RenderTransform>
+                                            <TranslateTransform x:Name="TitleTransform" X="0"/>
+                                        </TextBlock.RenderTransform>
+                                    </TextBlock>
+                                    <Border x:Name="TitleFadeLeft" HorizontalAlignment="Left" Width="14" IsHitTestVisible="False" Visibility="Collapsed">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                                <GradientStop Color="#000000" Offset="0.0"/>
+                                                <GradientStop Color="#00000000" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <Border x:Name="TitleFadeRight" HorizontalAlignment="Right" Width="14" IsHitTestVisible="False" Visibility="Collapsed">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                                <GradientStop Color="#00000000" Offset="0.0"/>
+                                                <GradientStop Color="#000000" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                </Grid>
+
+                                <Grid x:Name="ArtistContainer" ClipToBounds="True" Height="17" VerticalAlignment="Center" Margin="0,1,0,0">
+                                    <TextBlock x:Name="TxtFullArtist" Text="Pamungkas - Adam" FontSize="11" FontWeight="Normal"
+                                               Foreground="#8E95A8" TextWrapping="NoWrap"
+                                               HorizontalAlignment="Left"
+                                               VerticalAlignment="Center">
+                                        <TextBlock.RenderTransform>
+                                            <TranslateTransform x:Name="ArtistTransform" X="0"/>
+                                        </TextBlock.RenderTransform>
+                                    </TextBlock>
+                                    <Border x:Name="ArtistFadeLeft" HorizontalAlignment="Left" Width="12" IsHitTestVisible="False" Visibility="Collapsed">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                                <GradientStop Color="#000000" Offset="0.0"/>
+                                                <GradientStop Color="#00000000" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                    <Border x:Name="ArtistFadeRight" HorizontalAlignment="Right" Width="12" IsHitTestVisible="False" Visibility="Collapsed">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                                <GradientStop Color="#00000000" Offset="0.0"/>
+                                                <GradientStop Color="#000000" Offset="1.0"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Row 1: Scrubber Row (01:40 ──●── -03:04) -->
+                        <Grid Grid.Row="1" Margin="0,4,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/> <!-- Elapsed Time -->
+                                <ColumnDefinition Width="*"/>    <!-- Scrubber Slider -->
+                                <ColumnDefinition Width="Auto"/> <!-- Negative Remaining Time -->
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" x:Name="TxtElapsed" Text="00:00" 
+                                       FontSize="10" Foreground="#94A3B8" FontFamily="Segoe UI"
+                                       Typography.NumeralAlignment="Tabular"
+                                       VerticalAlignment="Center" Margin="0,0,4,0"/>
+
+                            <Slider Grid.Column="1" x:Name="SliderProgress" 
+                                    Style="{StaticResource IslandSlider}"
+                                    Minimum="0" Maximum="100" Value="0"
+                                    PreviewMouseDown="SliderProgress_PreviewMouseDown"
+                                    PreviewMouseUp="SliderProgress_PreviewMouseUp"
+                                    ValueChanged="SliderProgress_ValueChanged"
+                                    VerticalAlignment="Center"/>
+
+                            <TextBlock Grid.Column="2" x:Name="TxtRemaining" Text="-00:00" 
+                                       FontSize="10" Foreground="#94A3B8" FontFamily="Segoe UI"
+                                       Typography.NumeralAlignment="Tabular"
+                                       VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        </Grid>
+
+                        <!-- Row 2: Controls Row (Apple Style A: Hero Play/Pause + Vector Controls) -->
+                        <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,0">
+                            <!-- Lyric icon / Fold toggle button -->
+                            <Button x:Name="BtnLyricToggleFold" Style="{StaticResource MediaSecondaryBtn}"
+                                    Click="BtnFoldToState1_Click" Margin="0,0,9,0"
+                                    ToolTip="Lipat kembali ke Dynamic Island ringkas">
+                                <Path Data="M2.5 8.5 L7 4 L11.5 8.5" 
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" 
+                                      StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
+
+                            <!-- Prev Track -->
+                            <Button x:Name="BtnPrev" Style="{StaticResource MediaSecondaryBtn}"
+                                    Click="BtnPrev_Click" Margin="0,0,8,0" ToolTip="Lagu Sebelumnya">
+                                <Path Data="M1.5 2 C1.5 1.2 2.2 0.5 3 0.5 C3.8 0.5 4.5 1.2 4.5 2 V12 C4.5 12.8 3.8 13.5 3 13.5 C2.2 13.5 1.5 12.8 1.5 12 Z M12.5 1.8 C12.5 1.1 11.7 0.7 11.1 1.1 L4.8 6.3 C4.4 6.7 4.4 7.3 4.8 7.7 L11.1 12.9 C11.7 13.3 12.5 12.9 12.5 12.2 Z" 
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
+
+                            <!-- Play/Pause Hero Toggle (Style A: White Circle with Black Vector Icon) -->
+                            <Button x:Name="BtnPlayPause" Style="{StaticResource PlayPauseHeroBtn}"
+                                    Click="BtnPlayPause_Click" Margin="0,0,8,0" ToolTip="Putar / Jeda">
+                                <Grid Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <!-- Play Vector (Pointing Right, optical center offset +1.2px) -->
+                                    <Path x:Name="IconPlay" 
+                                          Data="M3.2 1.6 C3.2 0.9 4.0 0.5 4.6 0.9 L12.4 5.9 C12.9 6.3 12.9 7.1 12.4 7.5 L4.6 12.5 C4.0 12.9 3.2 12.5 3.2 11.8 Z" 
+                                          Fill="#000000"
+                                          Width="12" Height="12"
+                                          Stretch="Uniform"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Margin="1.2,0,0,0"
+                                          Visibility="Collapsed"/>
+                                    
+                                    <!-- Pause Vector (Two Rounded Bars) -->
+                                    <Path x:Name="IconPause" 
+                                          Data="M2.5 1.5 C2.5 0.7 3.2 0 4 0 C4.8 0 5.5 0.7 5.5 1.5 V12.5 C5.5 13.3 4.8 14 4 14 C3.2 14 2.5 13.3 2.5 12.5 Z M8.5 1.5 C8.5 0.7 9.2 0 10 0 C10.8 0 11.5 0.7 11.5 1.5 V12.5 C11.5 13.3 10.8 14 10 14 C9.2 14 8.5 13.3 8.5 12.5 Z" 
+                                          Fill="#000000"
+                                          Width="12" Height="12"
+                                          Stretch="Uniform"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Visibility="Visible"/>
+                                </Grid>
+                            </Button>
+
+                            <!-- Next Track -->
+                            <Button x:Name="BtnNext" Style="{StaticResource MediaSecondaryBtn}"
+                                    Click="BtnNext_Click" ToolTip="Lagu Berikutnya">
+                                <Path Data="M9.5 2 C9.5 1.2 10.2 0.5 11 0.5 C11.8 0.5 12.5 1.2 12.5 2 V12 C12.5 12.8 11.8 13.5 11 13.5 C10.2 13.5 9.5 12.8 9.5 12 Z M1.5 1.8 C1.5 1.1 2.3 0.7 2.9 1.1 L9.2 6.3 C9.6 6.7 9.6 7.3 9.2 7.7 L2.9 12.9 C2.3 13.3 1.5 12.9 1.5 12.2 Z" 
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
+
+                            <!-- Micro Time Sync: Mundur 3s -->
+                            <Button x:Name="BtnSyncMinus" Style="{StaticResource MediaSecondaryBtn}"
+                                    Click="BtnSyncMinus_Click" Margin="6,0,2,0" Width="24" Height="20"
+                                    ToolTip="Koreksi Waktu: Mundur 3 detik (-3s)">
+                                <TextBlock Text="-3s" FontSize="9" FontWeight="SemiBold" Foreground="#A1A1AA" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Button>
+
+                            <!-- Micro Time Sync: Maju 3s -->
+                            <Button x:Name="BtnSyncPlus" Style="{StaticResource MediaSecondaryBtn}"
+                                    Click="BtnSyncPlus_Click" Margin="2,0,0,0" Width="24" Height="20"
+                                    ToolTip="Koreksi Waktu: Maju 3 detik (+3s)">
+                                <TextBlock Text="+3s" FontSize="9" FontWeight="SemiBold" Foreground="#A1A1AA" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Vertical Separator Divider (Subtle) -->
+                    <Border Grid.Column="1" Width="1" Background="#16161A" HorizontalAlignment="Center" Margin="0,2"/>
+
+                    <!-- RIGHT COLUMN: 3-LINE SYNCHRONIZED LYRICS (Vertical Glide Transition & Auto-Wrap & Interactive Click-to-Sync) -->
+                    <Grid Grid.Column="2" VerticalAlignment="Center" Margin="2,0,0,0" ClipToBounds="True">
+                        <StackPanel x:Name="LyricsLinesStack" VerticalAlignment="Center" Background="{x:Null}" RenderOptions.ClearTypeHint="Enabled">
+                            <StackPanel.RenderTransform>
+                                <TranslateTransform x:Name="LyricsGlideTransform" Y="0"/>
+                            </StackPanel.RenderTransform>
+
+                            <!-- Line 1: Previous (Dimmed, Click to sync) -->
+                            <TextBlock x:Name="TxtLyricPrev" 
+                                       Text="Amarahmu kuterima" 
+                                       FontSize="11" 
+                                       Foreground="#71717A" 
+                                       FontWeight="Normal"
+                                       TextWrapping="NoWrap" 
+                                       TextTrimming="CharacterEllipsis"
+                                       MaxHeight="16"
+                                       Margin="0,0,0,2"
+                                       Cursor="Hand"
+                                       PreviewMouseLeftButtonUp="TxtLyricPrev_MouseLeftButtonUp"
+                                       ToolTip="Klik untuk menyelaraskan ke baris lirik ini"/>
+
+                            <!-- Line 2: Current Active (Prominent Bold White, Auto-Wrap 2 Lines, Click to re-sync) -->
+                            <Grid x:Name="LyricActiveContainer" MinHeight="18" MaxHeight="36" VerticalAlignment="Center" Margin="0,0,0,2"
+                                  Cursor="Hand"
+                                  PreviewMouseLeftButtonUp="TxtLyricActive_MouseLeftButtonUp"
+                                  ToolTip="Klik untuk menyelaraskan ke baris lirik ini">
+                                <TextBlock x:Name="TxtLyricActive" 
+                                           Text="Inilah salah sisi manusia, oh yeah" 
+                                           FontSize="13" 
+                                           Foreground="#FFFFFF" 
+                                           FontWeight="SemiBold" 
+                                           TextWrapping="Wrap"
+                                           TextTrimming="CharacterEllipsis"
+                                           MaxHeight="36"
+                                           LineHeight="17"
+                                           LineStackingStrategy="BlockLineHeight"
+                                           HorizontalAlignment="Left"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <!-- Line 3: Next (Dimmed, Click to jump/sync) -->
+                            <TextBlock x:Name="TxtLyricNext" 
+                                       Text="Diamku bukan sangkamu" 
+                                       FontSize="11" 
+                                       Foreground="#71717A" 
+                                       FontWeight="Normal"
+                                       TextWrapping="NoWrap"
+                                       TextTrimming="CharacterEllipsis"
+                                       MaxHeight="16"
+                                       Cursor="Hand"
+                                       PreviewMouseLeftButtonUp="TxtLyricNext_MouseLeftButtonUp"
+                                       ToolTip="Klik untuk menyelaraskan ke baris lirik ini"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+        <!-- /IslandMotionRoot -->
+        </Grid>
+    </Grid>
+</Window>

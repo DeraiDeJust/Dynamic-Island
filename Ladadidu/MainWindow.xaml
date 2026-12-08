@@ -1,0 +1,986 @@
+<Window x:Class="Lyrinote.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Lyrinote"
+        xmlns:models="clr-namespace:Lyrinote.Models"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+        mc:Ignorable="d"
+        Title="Lyrinote - Always-on-Top Music &amp; Lyrics" 
+        Height="350" Width="320"
+        MinHeight="160" MinWidth="180"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        Background="Transparent"
+        Foreground="#F4F4F5"
+        FontFamily="Segoe UI, Segoe UI Variable, Arial"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.BitmapScalingMode="HighQuality"
+        RenderOptions.ClearTypeHint="Enabled"
+        SizeChanged="MainWindow_SizeChanged">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="42" 
+                      ResizeBorderThickness="6" 
+                      CornerRadius="16" 
+                      GlassFrameThickness="0" 
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- Dynamic Responsive Resources -->
+        <sys:Double x:Key="LyricActiveFontSize">14.5</sys:Double>
+        <sys:Double x:Key="LyricNormalFontSize">13.0</sys:Double>
+        <Thickness x:Key="LyricActivePadding">12,8</Thickness>
+        <Thickness x:Key="LyricNormalPadding">8,4</Thickness>
+
+        <!-- Modern Sleek Purple ScrollBar Style -->
+        <Style x:Key="ScrollBarThumb" TargetType="{x:Type Thumb}">
+            <Setter Property="OverridesDefaultStyle" Value="true"/>
+            <Setter Property="IsTabStop" Value="false"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                        <Border x:Name="thumbBorder" Background="#382C64" CornerRadius="3" Margin="1,0"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter TargetName="thumbBorder" Property="Background" Value="#8B5CF6"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="true">
+                                <Setter TargetName="thumbBorder" Property="Background" Value="#6D28D9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="OverridesDefaultStyle" Value="true"/>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Vertical">
+                    <Setter Property="Width" Value="6"/>
+                    <Setter Property="Height" Value="Auto"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ScrollBar}">
+                                <Grid Background="Transparent">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="true">
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource ScrollBarThumb}"/>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Height" Value="6"/>
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ScrollBar}">
+                                <Grid Background="Transparent">
+                                    <Track x:Name="PART_Track">
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource ScrollBarThumb}"/>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Modern Sleek Purple Slider Style -->
+        <Style x:Key="ModernSliderThumb" TargetType="{x:Type Thumb}">
+            <Setter Property="OverridesDefaultStyle" Value="true"/>
+            <Setter Property="IsTabStop" Value="false"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Ellipse x:Name="thumbCircle" Width="12" Height="12" Fill="#8B5CF6" Stroke="#DDD6FE" StrokeThickness="1.5"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="true">
+                                <Setter TargetName="thumbCircle" Property="Fill" Value="#A78BFA"/>
+                                <Setter TargetName="thumbCircle" Property="Width" Value="13"/>
+                                <Setter TargetName="thumbCircle" Property="Height" Value="13"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="true">
+                                <Setter TargetName="thumbCircle" Property="Fill" Value="#FFFFFF"/>
+                                <Setter TargetName="thumbCircle" Property="Stroke" Value="#8B5CF6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ModernSliderRepeatTrack" TargetType="{x:Type RepeatButton}">
+            <Setter Property="OverridesDefaultStyle" Value="true"/>
+            <Setter Property="IsTabStop" Value="false"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RepeatButton}">
+                        <Rectangle Fill="Transparent"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ModernSlider" TargetType="{x:Type Slider}">
+            <Setter Property="OverridesDefaultStyle" Value="true"/>
+            <Setter Property="SnapsToDevicePixels" Value="true"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="IsMoveToPointEnabled" Value="true"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Slider}">
+                        <Grid VerticalAlignment="Center">
+                            <Border Height="4" Background="#261E47" CornerRadius="2" BorderBrush="#3B2D6E" BorderThickness="1" Margin="2,0"/>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource ModernSliderRepeatTrack}" Command="{x:Static Slider.DecreaseLarge}"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource ModernSliderThumb}"/>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource ModernSliderRepeatTrack}" Command="{x:Static Slider.IncreaseLarge}"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Base Button Style -->
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#27272A"/>
+            <Setter Property="Foreground" Value="#F4F4F5"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#3F3F46"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                CornerRadius="5" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#3F3F46"/>
+                    <Setter Property="BorderBrush" Value="#52525B"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#18181B"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Mini Pill Button Style -->
+        <Style x:Key="MiniPillBtn" TargetType="Button">
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Background" Value="#1D173C"/>
+            <Setter Property="BorderBrush" Value="#30265E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#DDD6FE"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}" 
+                                CornerRadius="12" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2E235C"/>
+                    <Setter Property="BorderBrush" Value="#4F3C91"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#171230"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Primary Accent Button Style -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
+            <Setter Property="Background" Value="#4F46E5"/>
+            <Setter Property="BorderBrush" Value="#6366F1"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#4338CA"/>
+                    <Setter Property="BorderBrush" Value="#818CF8"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#3730A3"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Window Control Button (Min, Max, Close) -->
+        <Style x:Key="WindowCtrlBtn" TargetType="Button">
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#A1A1AA"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#27272A"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="WindowCloseBtn" TargetType="Button" BasedOn="{StaticResource WindowCtrlBtn}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#EF4444"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Karaoke ListBox Style with Pixel Smooth Scrolling & Top/Bottom Padding for Centering -->
+        <Style x:Key="KaraokeListStyle" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
+            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <Border Background="{TemplateBinding Background}" BorderThickness="0">
+                            <ScrollViewer x:Name="PART_ScrollViewer"
+                                          CanContentScroll="False"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <ItemsPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Stretch"/>
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="Margin" Value="0"/>
+                        <Setter Property="Focusable" Value="False"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter HorizontalAlignment="Stretch"/>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- LyricLine DataTemplate with Clean Multi-line Auto-Wrap (No rigid boxes, clean text flow) -->
+        <DataTemplate DataType="{x:Type models:LyricLine}">
+            <Border Margin="2,1" Padding="{DynamicResource LyricNormalPadding}" 
+                    Background="Transparent" BorderThickness="0"
+                    Cursor="Hand" MouseLeftButtonDown="KaraokeLine_MouseLeftButtonDown">
+                <TextBlock x:Name="lineText" Text="{Binding Text}" 
+                           Margin="26,0,8,0"
+                           FontSize="{DynamicResource LyricNormalFontSize}" 
+                           Foreground="#7E74A2" 
+                           TextWrapping="Wrap" 
+                           VerticalAlignment="Center" 
+                           ToolTip="{Binding Text}"/>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                    <Setter TargetName="lineText" Property="Foreground" Value="#FFFFFF"/>
+                    <Setter TargetName="lineText" Property="FontWeight" Value="SemiBold"/>
+                </DataTrigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="lineText" Property="Foreground" Value="#DDD6FE"/>
+                </Trigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <!-- Outer Window Border with Anti-Aliased Curved Corners -->
+    <Border x:Name="RootWindowBorder" 
+            Background="Transparent" 
+            BorderBrush="Transparent" 
+            BorderThickness="0" 
+            CornerRadius="16"
+            SnapsToDevicePixels="False"
+            UseLayoutRounding="True"
+            ClipToBounds="True">
+        <Grid Background="Transparent">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42"/> <!-- Custom TitleBar -->
+                <RowDefinition Height="Auto"/> <!-- Toast / Notification Banner -->
+                <RowDefinition Height="*"/>   <!-- Main Content Area -->
+            </Grid.RowDefinitions>
+
+            <!-- Background Layer with Separately Controlled Opacity (Lyrics & Highlights are NOT affected!) -->
+            <Border x:Name="WindowBackgroundLayer"
+                    Grid.RowSpan="3"
+                    Background="#110D23" 
+                    BorderBrush="#2B2050" 
+                    BorderThickness="1" 
+                    CornerRadius="16"
+                    SnapsToDevicePixels="False"
+                    UseLayoutRounding="True"/>
+
+            <!-- ==================== TITLE BAR ==================== -->
+            <Border x:Name="TitleBarBottomBorder" Grid.Row="0" Background="Transparent" BorderBrush="#231B42" BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid Margin="10,0,6,0">
+                <!-- ================= FULL MODE HEADER ================= -->
+                <Grid x:Name="HeaderFullArea" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/> <!-- Logo & Name -->
+                        <ColumnDefinition Width="*"/>    <!-- Center Spacing -->
+                        <ColumnDefinition Width="Auto"/> <!-- Controls -->
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Brand & Badge -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="#6D28D9" CornerRadius="8" Width="28" Height="28" Margin="0,0,9,0"
+                                SnapsToDevicePixels="False" UseLayoutRounding="True">
+                            <TextBlock Text="🎵" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Lyrinote" FontSize="14.5" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                        <Border Background="#251C48" BorderBrush="#3B2C6E" BorderThickness="1" CornerRadius="6" 
+                                Padding="7,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="✦ Desktop Lyrics" FontSize="10.5" FontWeight="SemiBold" Foreground="#A78BFA"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Right Actions: Mini Mode + Auto-Sync + Always On Top + Opacity Slider + Window Buttons -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Switch to Mini Mode Button -->
+                        <Button x:Name="BtnCollapseToMini" WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="BtnCollapse_Click" Margin="0,0,8,0" Cursor="Hand"
+                                Background="Transparent" BorderThickness="0" Padding="0"
+                                ToolTip="Kecilkan ke jendela mini widget [Ctrl+M / F11]">
+                            <Border BorderBrush="#8B5CF6" BorderThickness="1" CornerRadius="9" Padding="9,4"
+                                    SnapsToDevicePixels="False" UseLayoutRounding="True">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#7C3AED" Offset="0.0"/>
+                                        <GradientStop Color="#6D28D9" Offset="1.0"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="🗗 " FontSize="10.5" Foreground="#E9D5FF" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Mode Mini" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
+
+                        <!-- Auto Sync Media Toggle -->
+                        <Button x:Name="BtnAutoSync" WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="BtnAutoSync_Click" Margin="0,0,8,0" Cursor="Hand"
+                                Background="Transparent" BorderThickness="0" Padding="0"
+                                ToolTip="Otomatis sinkronkan dan tampilkan lirik dari YouTube / Spotify / Pemutar Musik Windows">
+                            <Border x:Name="BorderAutoSync" Background="#0E2D24" BorderBrush="#145241" BorderThickness="1" 
+                                    CornerRadius="9" Padding="9,4" SnapsToDevicePixels="False" UseLayoutRounding="True">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="🔄" FontSize="11" Margin="0,0,4,0"/>
+                                    <TextBlock x:Name="TxtAutoSyncStatus" Text="Auto-Sync: Aktif" FontSize="11" FontWeight="SemiBold" Foreground="#10B981"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
+
+                        <!-- Always On Top Pin Toggle -->
+                        <Button x:Name="BtnPin" WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="BtnPin_Click" Margin="0,0,10,0" Cursor="Hand"
+                                Background="Transparent" BorderThickness="0" Padding="0"
+                                ToolTip="Klik untuk mengaktifkan / menonaktifkan Selalu di Atas (Topmost) [Ctrl+T]">
+                            <Border x:Name="BorderPin" Background="#0E2D24" BorderBrush="#145241" BorderThickness="1" 
+                                    CornerRadius="9" Padding="9,4" SnapsToDevicePixels="False" UseLayoutRounding="True">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="📌" FontSize="11" Margin="0,0,4,0"/>
+                                    <TextBlock x:Name="TxtPinStatus" Text="Pin: Aktif" FontSize="11" FontWeight="SemiBold" Foreground="#10B981"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
+
+                        <!-- Opacity Controller -->
+                        <StackPanel WindowChrome.IsHitTestVisibleInChrome="True" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0"
+                                    ToolTip="Atur tingkat transparansi jendela">
+                            <TextBlock Text="Transparan:" FontSize="11" Foreground="#A78BFA" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <Slider x:Name="SliderOpacity" Style="{StaticResource ModernSlider}"
+                                    Minimum="0.15" Maximum="1.0" Value="1.0" Width="68" Height="18"
+                                    VerticalAlignment="Center" SmallChange="0.05" LargeChange="0.1"
+                                    ValueChanged="SliderOpacity_ValueChanged" Cursor="Hand"/>
+                            <TextBlock x:Name="TxtOpacityVal" Text="100%" FontSize="11" Foreground="#F4F4F5" Width="34" 
+                                       TextAlignment="Right" VerticalAlignment="Center" Margin="2,0,0,0"/>
+                        </StackPanel>
+
+                        <!-- Min, Max, Close -->
+                        <Button Content="—" Style="{StaticResource WindowCtrlBtn}" Width="32" Click="BtnMinimize_Click" ToolTip="Minimize"/>
+                        <Button x:Name="BtnMaximize" Content="☐" Style="{StaticResource WindowCtrlBtn}" Width="32" Click="BtnMaximize_Click" ToolTip="Maximize / Restore"/>
+                        <Button Content="✕" Style="{StaticResource WindowCloseBtn}" Width="32" Click="BtnClose_Click" ToolTip="Tutup"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- ================= MINI MODE HEADER ================= -->
+                <Grid x:Name="HeaderMiniArea" Visibility="Visible">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/> <!-- Mini Brand -->
+                        <ColumnDefinition Width="*"/>    <!-- Spacing -->
+                        <ColumnDefinition Width="Auto"/> <!-- Mini Controls -->
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="#6D28D9" CornerRadius="8" Width="26" Height="26" Margin="0,0,7,0"
+                                SnapsToDevicePixels="False" UseLayoutRounding="True">
+                            <TextBlock Text="🎵" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock x:Name="TxtMiniBrandName" Text="Lyrinote" FontSize="14" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Mini Pin Toggle with Anti-aliased Smooth Curves -->
+                        <Button x:Name="BtnMiniPin" WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="BtnPin_Click" Margin="0,0,6,0" Cursor="Hand"
+                                Background="Transparent" BorderThickness="0" Padding="0"
+                                ToolTip="Toggle Always-on-top [Ctrl+T]">
+                            <Border x:Name="BorderMiniPin" Background="#0E2D24" BorderBrush="#145241" BorderThickness="1" 
+                                    CornerRadius="9" Padding="8,4" SnapsToDevicePixels="False" UseLayoutRounding="True">
+                                <TextBlock x:Name="TxtMiniPinIcon" Text="📌" FontSize="11" Foreground="#10B981"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Button>
+
+                        <!-- Expand Button with Anti-aliased Smooth Curves & Soft Gradient -->
+                        <Button x:Name="BtnExpandHeader" WindowChrome.IsHitTestVisibleInChrome="True"
+                                Click="BtnExpand_Click" Margin="0,0,6,0" Cursor="Hand"
+                                Background="Transparent" BorderThickness="0" Padding="0"
+                                ToolTip="Perluas ke tampilan penuh [Ctrl+M / F11]">
+                            <Border BorderBrush="#8B5CF6" BorderThickness="1" CornerRadius="9" Padding="10,4"
+                                    SnapsToDevicePixels="False" UseLayoutRounding="True">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#7C3AED" Offset="0.0"/>
+                                        <GradientStop Color="#6D28D9" Offset="1.0"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="✦ " FontSize="10" Foreground="#E9D5FF" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtExpandHeaderLabel" Text="Penuh" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
+
+                        <!-- Min & Close -->
+                        <Button Content="—" Style="{StaticResource WindowCtrlBtn}" Width="28" Click="BtnMinimize_Click" ToolTip="Minimize"/>
+                        <Button Content="✕" Style="{StaticResource WindowCloseBtn}" Width="28" Click="BtnClose_Click" ToolTip="Tutup"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ==================== NOTIFICATION TOAST ==================== -->
+        <Border x:Name="ToastBanner" Grid.Row="1" Background="#312E81" BorderBrush="#4338CA" BorderThickness="0,0,0,1" 
+                Padding="12,6" Visibility="Collapsed">
+            <Grid>
+                <TextBlock x:Name="TxtToast" Text="Pesan notifikasi di sini" FontSize="12" Foreground="#E0E7FF" 
+                           HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                <Button Content="✕" Width="20" Height="20" HorizontalAlignment="Right" Background="Transparent"
+                        Foreground="#C7D2FE" BorderThickness="0" Cursor="Hand" Click="ToastClose_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- ==================== MAIN CONTENT AREA ==================== -->
+        <!-- ==================== MINI WINDOW VIEW ==================== -->
+        <Grid x:Name="ViewMiniContainer" Grid.Row="2" Visibility="Visible" Background="Transparent">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/> <!-- Ultra-Compact Song Title Bar -->
+                <RowDefinition Height="Auto"/> <!-- Mini Progress -->
+                <RowDefinition Height="Auto"/> <!-- Timing Bar -->
+                <RowDefinition Height="*"/>    <!-- Lyric Scroll / Text Area -->
+            </Grid.RowDefinitions>
+
+            <!-- Compact Mini Song Title Bar (Single-line, No photo, Maximizes screen visibility) -->
+            <Grid Grid.Row="0" Margin="8,4,8,3">
+                <Border x:Name="MiniTitleBarBg" Background="#181232" BorderBrush="#2B2252" BorderThickness="1" CornerRadius="8"/>
+                <Grid Margin="8,5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="🎵 " FontSize="11" Foreground="#A78BFA" VerticalAlignment="Center"/>
+                    
+                    <TextBlock Grid.Column="1" x:Name="TxtMiniTitle" 
+                               Text="Menunggu musik..." 
+                               FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" 
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+
+                    <!-- Google Search / External Link Button -->
+                    <Button Grid.Column="2" x:Name="BtnMiniGoogleCard" WindowChrome.IsHitTestVisibleInChrome="True"
+                            Click="BtnSearchGoogle_Click" Cursor="Hand"
+                            Background="Transparent" BorderThickness="0" Padding="4,0" Margin="4,0,0,0"
+                            ToolTip="Buka lirik di Google / Browser">
+                        <TextBlock Text="↗" FontSize="11" FontWeight="Bold" Foreground="#8E84B0"/>
+                    </Button>
+                </Grid>
+            </Grid>
+
+            <!-- Mini Progress -->
+            <ProgressBar x:Name="MiniLyricProgress" Grid.Row="1" Height="2" IsIndeterminate="True" 
+                         Foreground="#8B5CF6" Background="#110D23" Visibility="Collapsed" Margin="8,0,8,3"/>
+
+            <!-- Timing / Karaoke Bar -->
+            <Grid Grid.Row="2" Margin="8,2,8,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Media Playback Controls (Prev, Play/Pause, Next) -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnMediaPrev" Content="⏮" Style="{StaticResource MiniPillBtn}" 
+                            Padding="5,3" Click="BtnMediaPrev_Click" ToolTip="Lagu Sebelumnya" Margin="0,0,3,0"/>
+                    <Button x:Name="BtnMediaPlayPause" Content="▶" Style="{StaticResource MiniPillBtn}" 
+                            Padding="6,3" Click="BtnMediaPlayPause_Click" ToolTip="Putar / Jeda" Margin="0,0,3,0"/>
+                    <Button x:Name="BtnMediaNext" Content="⏭" Style="{StaticResource MiniPillBtn}" 
+                            Padding="5,3" Click="BtnMediaNext_Click" ToolTip="Lagu Berikutnya"/>
+                </StackPanel>
+
+                <!-- Center Current Time Indicator -->
+                <TextBlock x:Name="TxtMiniTimer" Grid.Column="1" Text="⏱ 00:00" FontSize="11.5" FontWeight="SemiBold" 
+                           Foreground="#A78BFA" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                <!-- Right Opacity / Transparency Slider Container -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,0,0"
+                            ToolTip="Atur Transparansi Jendela (Lirik &amp; Highlight tetap jelas)">
+                    <TextBlock Text="👁" FontSize="10" Foreground="#A78BFA" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                    <Slider x:Name="SliderMiniOpacity" Style="{StaticResource ModernSlider}"
+                            Minimum="0.15" Maximum="1.0" Value="1.0" Width="60" Height="18"
+                            VerticalAlignment="Center" SmallChange="0.05" LargeChange="0.1"
+                            ValueChanged="SliderMiniOpacity_ValueChanged"
+                            PreviewMouseWheel="SliderMiniOpacity_MouseWheel"
+                            Cursor="Hand"/>
+                    <TextBlock x:Name="TxtMiniOpacityVal" Text="100%" FontSize="10" FontWeight="SemiBold"
+                               Foreground="#DDD6FE" Width="30" TextAlignment="Right" VerticalAlignment="Center" Margin="2,0,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Mini Lyric Display Area -->
+            <Grid Grid.Row="3" Margin="8,0,8,8">
+                <!-- Sibling Background Box (Affected by transparency) -->
+                <Border x:Name="MiniLyricStageBg" Background="#140F2B" BorderBrush="#241C46" BorderThickness="1" CornerRadius="12"/>
+
+                <!-- Content Layer (Un-dimmed: Highlight, Equalizer, and Lyrics always 100% crisp!) -->
+                <Grid Margin="4,6">
+                    <!-- SINGLE CENTRAL GRADIENT HIGHLIGHT & EQUALIZER (Fixed at Vertical Center) -->
+                    <Grid x:Name="MiniCenterStage" VerticalAlignment="Center" HorizontalAlignment="Stretch" 
+                          Height="38" Margin="0,0" IsHitTestVisible="False">
+                        <!-- Soft Ambient Color Gradient (No rigid box border) -->
+                        <Border CornerRadius="8" Opacity="0.95">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                    <GradientStop Color="#004C1D95" Offset="0.0"/>
+                                    <GradientStop Color="#405B21B6" Offset="0.08"/>
+                                    <GradientStop Color="#706D28D9" Offset="0.30"/>
+                                    <GradientStop Color="#706D28D9" Offset="0.70"/>
+                                    <GradientStop Color="#405B21B6" Offset="0.92"/>
+                                    <GradientStop Color="#004C1D95" Offset="1.0"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <!-- Subtle Radial Ambient Core Glow -->
+                        <Border CornerRadius="8" Opacity="0.6">
+                            <Border.Background>
+                                <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.55" RadiusY="0.5">
+                                    <GradientStop Color="#408B5CF6" Offset="0.0"/>
+                                    <GradientStop Color="#008B5CF6" Offset="1.0"/>
+                                </RadialGradientBrush>
+                            </Border.Background>
+                        </Border>
+
+                        <!-- Single 3-Bar Equalizer (Fixed at left of center stage) -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" 
+                                    Margin="8,0,0,0" Height="14">
+                            <!-- Bar 1 -->
+                            <Border x:Name="MiniEqualizerBar1" Width="2.5" Height="4" CornerRadius="1" Background="#FFFFFF" 
+                                    VerticalAlignment="Bottom" Margin="0,0,1.5,0"/>
+                            <!-- Bar 2 -->
+                            <Border x:Name="MiniEqualizerBar2" Width="2.5" Height="11" CornerRadius="1" Background="#FFFFFF" 
+                                    VerticalAlignment="Bottom" Margin="0,0,1.5,0"/>
+                            <!-- Bar 3 -->
+                            <Border x:Name="MiniEqualizerBar3" Width="2.5" Height="6" CornerRadius="1" Background="#FFFFFF" 
+                                    VerticalAlignment="Bottom"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Karaoke List (Auto-scroll & Highlight) -->
+                    <ListBox x:Name="ListMiniKaraoke" Style="{StaticResource KaraokeListStyle}" Visibility="Visible"
+                             SizeChanged="KaraokeList_SizeChanged" PreviewMouseWheel="KaraokeList_PreviewMouseWheel"/>
+
+                    <!-- Plain Text Box (Fallback / Toggle) -->
+                    <TextBox x:Name="TxtMiniLyricContent"
+                             Background="Transparent" Foreground="#DDD6FE"
+                             BorderThickness="0" Padding="8,6"
+                             FontSize="12"
+                             FontFamily="Segoe UI, Segoe UI Variable, Arial"
+                             IsReadOnly="True"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Disabled"
+                             TextWrapping="Wrap"
+                             Visibility="Collapsed"
+                             Text="Putar musik di YouTube atau Spotify, lirik akan otomatis sinkron di sini!"/>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ==================== FULL WINDOW VIEW ==================== -->
+        <Grid x:Name="ViewFullContainer" Grid.Row="2" Visibility="Collapsed" Background="#110D23">
+            <Grid.ColumnDefinitions>
+                <!-- Left Sidebar: Search, Now Playing, Results -->
+                <ColumnDefinition Width="310" MinWidth="260" MaxWidth="400"/>
+                <!-- Thin Divider -->
+                <ColumnDefinition Width="1"/>
+                <!-- Right Main Stage: Big Lyric Player -->
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT SIDEBAR -->
+            <Grid Grid.Column="0" Background="#15102A">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- Search & Controls -->
+                    <RowDefinition Height="Auto"/> <!-- Now Playing Card -->
+                    <RowDefinition Height="Auto"/> <!-- Progress Bar -->
+                    <RowDefinition Height="*"/>    <!-- Track Results List -->
+                </Grid.RowDefinitions>
+
+                <!-- Search Box Area -->
+                <Border Grid.Row="0" Padding="14,12,14,8" Background="Transparent">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Search Input with Rounded Corner -->
+                        <Border Grid.Column="0" Background="#1D163A" BorderBrush="#352866" BorderThickness="1" CornerRadius="8">
+                            <Grid>
+                                <TextBox x:Name="TxtLyricSearch" Height="34" FontSize="12.5" 
+                                         Background="Transparent" Foreground="#FFFFFF" BorderThickness="0"
+                                         Padding="10,0,10,0" VerticalContentAlignment="Center"
+                                         CaretBrush="#A78BFA"
+                                         KeyDown="TxtLyricSearch_KeyDown"/>
+
+                                <!-- Placeholder -->
+                                <TextBlock Text="Cari lagu / artis..." 
+                                           FontSize="12" Foreground="#6C618F" Margin="12,0,0,0"
+                                           VerticalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=TxtLyricSearch}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+
+                        <!-- Search Button -->
+                        <Button Grid.Column="1" x:Name="BtnLyricSearch" Style="{StaticResource MiniPillBtn}" 
+                                Content="🔍 Cari" Margin="6,0,0,0" Height="34" Padding="10,0"
+                                Click="BtnLyricSearch_Click" ToolTip="Cari lirik di database terbuka LRCLIB"/>
+
+                        <!-- Google Search Shortcut Button -->
+                        <Button Grid.Column="2" Style="{StaticResource MiniPillBtn}" 
+                                Content="🌐" Margin="5,0,0,0" Height="34" Padding="8,0"
+                                Click="BtnSearchGoogle_Click" ToolTip="Buka pencarian di Google"/>
+                    </Grid>
+                </Border>
+
+                <!-- Now Playing Detection Card (Clean & Compact) -->
+                <Border x:Name="BannerNowPlaying" Grid.Row="1" Background="#1D153E" BorderBrush="#3D2D78" BorderThickness="1" 
+                        CornerRadius="9" Margin="14,4,14,8" Padding="10,8" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="#6D28D9" CornerRadius="6" Width="26" Height="26" Margin="0,0,8,0">
+                            <TextBlock Text="▶" FontSize="11" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtNowPlayingTitle" Text="Lagu Terdeteksi" FontSize="12" FontWeight="SemiBold" 
+                                       Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="TxtNowPlayingSource" Text="Sedang Diputar di YouTube" FontSize="10" 
+                                       Foreground="#A78BFA" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="2" Content="🔄 Cari" Style="{StaticResource MiniPillBtn}" 
+                                FontSize="10" Padding="8,3" VerticalAlignment="Center" Click="BtnNowPlayingSearch_Click"
+                                ToolTip="Cari lirik untuk lagu yang sedang diputar ini"/>
+                    </Grid>
+                </Border>
+
+                <!-- Progress Bar -->
+                <ProgressBar x:Name="LyricProgress" Grid.Row="2" Height="2" IsIndeterminate="True" 
+                             Foreground="#8B5CF6" Background="#15102A" Visibility="Collapsed" Margin="14,0,14,4"/>
+
+                <!-- Search Results List -->
+                <Border Grid.Row="3" Margin="10,0,10,10">
+                    <Grid>
+                        <ListBox x:Name="ListSearchResults" Background="Transparent" BorderThickness="0"
+                                 Foreground="#E4E4E7" SelectionChanged="ListSearchResults_SelectionChanged"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,0,4"/>
+                                    <Setter Property="Cursor" Value="Hand"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                                        BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="10,7">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="#221A46"/>
+                                                        <Setter TargetName="border" Property="BorderBrush" Value="#3B2C6E"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="border" Property="Background" Value="#2E1E5C"/>
+                                                        <Setter TargetName="border" Property="BorderBrush" Value="#7C3AED"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding DisplayTitle, Mode=OneWay}" FontWeight="SemiBold" FontSize="12.5" Foreground="#FFFFFF"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding DisplaySubtitle, Mode=OneWay}" FontSize="11" Foreground="#A78BFA" Margin="0,2,0,0" 
+                                                       TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="6,0,0,0">
+                                            <TextBlock Text="{Binding DurationFormatted, Mode=OneWay}" FontSize="10.5" Foreground="#8E84B0" HorizontalAlignment="Right"/>
+                                            <!-- Badge LRC -->
+                                            <Border Margin="0,3,0,0" CornerRadius="4" Padding="5,1.5" Background="#382269" HorizontalAlignment="Right">
+                                                <TextBlock Text="LRC" FontSize="9" FontWeight="Bold" Foreground="#DDD6FE"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Placeholder when no search yet / empty -->
+                        <StackPanel x:Name="EmptySearchResultsMessage" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16">
+                            <Border Background="#211746" Width="44" Height="44" CornerRadius="12" HorizontalAlignment="Center" Margin="0,0,0,10">
+                                <TextBlock Text="🎵" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock x:Name="TxtEmptyHint" Text="Cari lagu atau putar musik untuk menampilkan lirik" 
+                                       FontSize="11.5" Foreground="#7E74A2" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                            <Button x:Name="BtnEmptyGoogle" Content="🌐 Cari di Google" Style="{StaticResource MiniPillBtn}" 
+                                    FontSize="11" Margin="0,12,0,0" Padding="12,5" HorizontalAlignment="Center"
+                                    Visibility="Collapsed" Click="BtnSearchGoogle_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- DIVIDER -->
+            <Border Grid.Column="1" Background="#231B42"/>
+
+            <!-- RIGHT MAIN STAGE: THE IMMERSIVE LYRIC PLAYER -->
+            <Grid Grid.Column="2" Background="#110D23">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- Song Header & Controls -->
+                    <RowDefinition Height="*"/>    <!-- Center Lyric Stage -->
+                </Grid.RowDefinitions>
+
+                <!-- Top Track Header & Control Bar -->
+                <Border Grid.Row="0" Background="#15102B" BorderBrush="#231B42" BorderThickness="0,0,0,1" Padding="16,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: Large Song Title & Artist -->
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtSelectedTitle" Text="Pilih lagu untuk melihat lirik" 
+                                       FontSize="17" FontWeight="Bold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="TxtSelectedArtist" Text="Sumber: LRCLIB Open-Source Database" 
+                                       FontSize="12" Foreground="#A78BFA" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <!-- Right: Media Controls, Timer, Copy, Karaoke Toggle -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- Media Playback Controls -->
+                            <Button x:Name="BtnFullMediaPrev" Content="⏮" Style="{StaticResource MiniPillBtn}" 
+                                    FontSize="12" Padding="8,4" Click="BtnMediaPrev_Click" ToolTip="Lagu Sebelumnya" Margin="0,0,4,0"/>
+                            <Button x:Name="BtnFullMediaPlayPause" Content="▶" Style="{StaticResource MiniPillBtn}" 
+                                    FontSize="12" Padding="9,4" Click="BtnMediaPlayPause_Click" ToolTip="Putar / Jeda" Margin="0,0,4,0"/>
+                            <Button x:Name="BtnFullMediaNext" Content="⏭" Style="{StaticResource MiniPillBtn}" 
+                                    FontSize="12" Padding="8,4" Click="BtnMediaNext_Click" ToolTip="Lagu Berikutnya" Margin="0,0,10,0"/>
+
+                            <!-- Timer Indicator -->
+                            <TextBlock x:Name="TxtFullTimer" Text="⏱ 00:00" FontSize="12.5" FontWeight="SemiBold" 
+                                       Foreground="#A78BFA" VerticalAlignment="Center" Margin="0,0,12,0"/>
+
+                            <!-- Copy Lyrics -->
+                            <Button x:Name="BtnCopyLyric" Content="📋 Salin" Style="{StaticResource MiniPillBtn}" 
+                                    FontSize="11" Padding="10,4" Click="BtnCopyLyric_Click" ToolTip="Salin seluruh lirik ke clipboard"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Center Lyric Display Area (with Spotlight & Equalizer) -->
+                <Grid Grid.Row="1" Margin="12,10,12,12">
+                    <!-- Sibling Background Box (Affected by transparency) -->
+                    <Border x:Name="FullLyricStageBg" Background="#140F2B" BorderBrush="#241C46" BorderThickness="1" CornerRadius="12"/>
+
+                    <Grid>
+                        <!-- SINGLE CENTRAL AMBIENT HIGHLIGHT & EQUALIZER -->
+                        <Grid x:Name="FullCenterStage" VerticalAlignment="Center" HorizontalAlignment="Stretch" 
+                              Height="44" Margin="4,0" IsHitTestVisible="False">
+                            <Border CornerRadius="8" Opacity="0.95">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                        <GradientStop Color="#004C1D95" Offset="0.0"/>
+                                        <GradientStop Color="#405B21B6" Offset="0.08"/>
+                                        <GradientStop Color="#706D28D9" Offset="0.30"/>
+                                        <GradientStop Color="#706D28D9" Offset="0.70"/>
+                                        <GradientStop Color="#405B21B6" Offset="0.92"/>
+                                        <GradientStop Color="#004C1D95" Offset="1.0"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border CornerRadius="8" Opacity="0.6">
+                                <Border.Background>
+                                    <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.55" RadiusY="0.5">
+                                        <GradientStop Color="#408B5CF6" Offset="0.0"/>
+                                        <GradientStop Color="#008B5CF6" Offset="1.0"/>
+                                    </RadialGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <!-- 3-bar Equalizer on left of highlight -->
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left" 
+                                        Margin="14,0,0,0" Height="16">
+                                <Border x:Name="FullEqualizerBar1" Width="3" Height="5" CornerRadius="1.5" Background="#FFFFFF" 
+                                        VerticalAlignment="Bottom" Margin="0,0,2,0"/>
+                                <Border x:Name="FullEqualizerBar2" Width="3" Height="13" CornerRadius="1.5" Background="#FFFFFF" 
+                                        VerticalAlignment="Bottom" Margin="0,0,2,0"/>
+                                <Border x:Name="FullEqualizerBar3" Width="3" Height="7" CornerRadius="1.5" Background="#FFFFFF" 
+                                        VerticalAlignment="Bottom"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Synchronized Scrolling Karaoke List -->
+                        <ListBox x:Name="ListFullKaraoke" Style="{StaticResource KaraokeListStyle}" Visibility="Visible"
+                                 SizeChanged="KaraokeList_SizeChanged" PreviewMouseWheel="KaraokeList_PreviewMouseWheel"/>
+
+                        <!-- Plain Text (Fallback / Toggle) -->
+                        <TextBox x:Name="TxtLyricContent"
+                                 Background="Transparent" Foreground="#DDD6FE"
+                                 BorderThickness="0" Padding="16,12"
+                                 FontSize="13.5"
+                                 FontFamily="Segoe UI, Segoe UI Variable, Arial"
+                                 IsReadOnly="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Disabled"
+                                 TextWrapping="Wrap"
+                                 Visibility="Collapsed"
+                                 Text="Belum ada lirik yang dipilih. Ketik judul lagu pada kolom pencarian di sebelah kiri."/>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+    </Border>
+</Window>
