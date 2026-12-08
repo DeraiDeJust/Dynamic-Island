@@ -1,106 +1,86 @@
 # 🎵 Lyrinote - Always-on-Top Notepad & Lyrics Finder
 
-**Lyrinote** adalah aplikasi catatan Windows modern (mirip Notepad) yang memiliki kemampuan khusus: **selalu berada di atas aplikasi lain (Always-on-Top)** dan dilengkapi fitur **pencarian serta penampil lirik lagu dari sumber terbuka (LRCLIB)** secara langsung di dalam aplikasi.
+**Lyrinote** is a modern Windows notepad application that stays **Always-on-Top** above other windows and comes with built-in **real-time lyrics search and synchronized playback (LRCLIB)**.
 
 ---
 
-## ✨ Fitur Utama
+## ✨ Key Features
 
-1. 🎤 **Mode Karaoke: Lirik Berjalan Otomatis & Auto-Scroll Real-time**:
-   - Jika lagu memiliki data sinkronisasi waktu (`.lrc`), lirik akan otomatis berjalan mengikuti ketukan dan detik lagu yang sedang diputar di Windows (Spotify / YouTube / Apple Music / VLC).
-   - **Baris Lirik Aktif Ter-highlight**: Baris lirik yang sedang dinyanyikan akan menyala terang (berwarna putih tebal dengan aksen ungu *glow*), sedangkan baris lainnya otomatis meredup.
-   - **Auto-Scroll Halus**: Panel lirik otomatis bergulir ke bawah (*autoscroll*) mengikuti vokal lagu tanpa perlu Anda *scroll* manual.
-   - **Interaktif (Klik untuk Lompat Waktu)**: Anda dapat mengklik baris lirik mana saja untuk langsung menyelaraskan (*seek*) waktu lirik ke detik tersebut.
-   - **Koreksi Waktu (+ / - 3 Detik)**: Tersedia tombol `⏪ -3s` dan `⏩ +3s` untuk menyesuaikan sinkronisasi jika intro video YouTube memiliki jeda.
-   - Tersedia tombol toggle **`[ 🎤 Karaoke ]`** dan **`[ 📄 Teks Biasa ]`**.
+1. 🎤 **Karaoke Mode: Real-Time Synced Lyrics & Auto-Scroll**:
+   - When a song has `.lrc` time-sync data, lyrics automatically advance in sync with the track currently playing on Windows (Spotify / YouTube / Apple Music / VLC).
+   - **Highlighted Active Line**: The current vocal line lights up clearly while surrounding lines stay dimmed.
+   - **Smooth Auto-Scroll**: The lyrics panel scrolls automatically without manual scrolling.
+   - **Interactive Click-to-Seek**: Click any lyric line to jump and sync playback time to that line.
+   - **Time Offset Controls (`-3s` / `+3s`)**: Quickly shift lyric timing backward or forward to match video intros.
+   - Quick toggle between **`Karaoke`** and **`Plain Text`** views.
 
-2. 🪟 **Mode Jendela Mini Pertama Buka (Floating Mini Widget)**:
-   - Saat aplikasi pertama kali dibuka, jendela otomatis tampil dalam **Mode Mini yang ringkas** di sudut kanan bawah layar.
-   - Fokus utama mode mini adalah menampilkan judul lagu dan lirik yang otomatis terdeteksi dari YouTube / Spotify tanpa memakan ruang layar.
-   - Tombol **`⤢ Mode Penuh`** (atau tombol di header) untuk memperluas aplikasi ke tampilan penuh editor catatan.
-   - Tombol **`⤡ Mode Mini`** di tampilan penuh untuk kembali ke mode widget ringkas kapan saja.
-   - Dapat di-toggle dengan cepat menggunakan tombol **`F11`** atau **`Ctrl + M`**, atau dengan klik dua kali (double-click) pada title bar!
+2. 🪟 **Floating Mini Widget Mode**:
+   - Opens in a compact **Mini Mode** in the bottom-right corner of the screen.
+   - Focuses on showing the detected song title and lyrics from YouTube / Spotify without taking up screen space.
+   - Switch seamlessly between **Mini Mode** and **Full Editor Mode** via header buttons, **`F11`**, **`Ctrl + M`**, or double-clicking the title bar.
 
-2. 🔄 **Auto-Sync Musik Real-time (YouTube, Spotify, Apple Music, dll.)**:
-   - Mendeteksi lagu yang sedang diputar di Windows secara otomatis via Windows GSMTC API (*Global System Media Transport Controls*).
-   - Begitu Anda memutar video musik di YouTube (Chrome/Edge/Firefox) atau Spotify, aplikasi otomatis mendeteksi judul lagu dan mengambil liriknya secara *background*.
-   - Dilengkapi **Smart Keyword Sanitizer**: otomatis membersihkan kata pengganggu seperti `(Official Music Video)`, `(Lyric Video)`, `(Audio)`, `Lirik`, `Lyrics`, `Live`, `Cover`, `Remix`, `Feat/Ft`, `HD`, `[4K]`, dsb.
-   - **Multi-Pass Search**: jika pencarian format `Artis + Judul` gagal, aplikasi otomatis mencoba variasi kata kunci yang lebih ringkas.
-   - Tombol toggle `Auto-Sync: Aktif / Mati` di bagian header untuk kemudahan kontrol.
+3. 🔄 **Real-Time Music Auto-Sync (YouTube, Spotify, Apple Music, etc.)**:
+   - Detects currently playing media via the Windows GSMTC API (*Global System Media Transport Controls*).
+   - Includes a **Smart Keyword Sanitizer** that strips noise like `(Official Music Video)`, `(Lyric Video)`, `(Audio)`, `Lyrics`, `Live`, `Cover`, `Remix`, `Feat/Ft`, `HD`, `[4K]`, etc.
+   - **Multi-Pass Search**: Automatically retries shorter query variations if an exact `Artist + Title` search returns no match.
+   - Includes an `Auto-Sync` toggle in the header.
 
-3. 🌐 **Safety Net "Cari di Google" & Tempel Clipboard 1-Klik**:
-   - Jika suatu lagu belum terdaftar di basis data LRCLIB (misal: lagu cover indie lokal atau lagu yang baru rilis), aplikasi menyediakan tombol langsung: **`[ 🔍 Cari Lirik di Google ]`** (tersedia di Mode Mini maupun Tampilan Penuh).
-   - Sekali klik, browser langsung terbuka tepat pada halaman pencarian lirik lagu tersebut di Google.
-   - Tombol **`📋 Tempel Clipboard`**: setelah Anda menyalin lirik dari Google, klik tombol ini untuk langsung memasukkan lirik ke penampil lirik atau lembar catatan Lyrinote!
+4. 🌐 **"Search on Google" Safety Net & 1-Click Clipboard Paste**:
+   - If a track is not yet available in LRCLIB, click **Search Lyrics on Google** directly from Mini or Full mode.
+   - Use **Paste Clipboard** to insert copied lyrics directly into the viewer or editor.
 
-4. 📌 **Always on Top (Pin ke Atas)**:
-   - Jendela aplikasi otomatis melayang di atas aplikasi lain (browser, game, video player, IDE, dll.).
-   - Tombol toggle Pin di bagian header untuk mengaktifkan/menonaktifkan kapan saja (`Ctrl + T`).
+5. 📌 **Always on Top**:
+   - Keeps the window floating above browsers, games, video players, and IDEs (`Ctrl + T` to toggle).
 
-3. 🎛 **Pengatur Transparansi (Opacity Slider)**:
-   - Slider transparansi dari 30% hingga 100%. Sangat nyaman untuk membaca lirik sambil menonton video atau mengetik catatan tanpa menghalangi pandangan layar di baliknya.
+6. 🎛 **Opacity Slider**:
+   - Adjustable window transparency from 30% to 100%.
 
-4. 🔍 **Pencarian Lirik Sumber Terbuka (LRCLIB)**:
-   - Terintegrasi langsung dengan database terbuka **LRCLIB** (`https://lrclib.net`), basis data lirik bebas royalti tanpa memerlukan API key.
-   - Mendukung pencarian lagu internasional maupun lagu Indonesia (misal: *Sheila On 7, Tulus, Queen, Coldplay, dll.*).
-   - Menampilkan informasi lengkap lagu: Judul, Penyanyi, Album, Durasi.
-   - Pilihan format: **Teks Biasa (Plain)** atau **Format Sinkronisasi Waktu (Synced LRC `[00:12.34]`)**.
+7. 🔍 **Open-Source Lyrics Search (LRCLIB)**:
+   - Powered by [LRCLIB](https://lrclib.net/), requiring no API key.
+   - Displays song metadata (Title, Artist, Album, Duration) in Plain or Synced LRC format.
 
-5. 📥 **Integrasi Lirik & Catatan 1-Klik**:
-   - **Masukkan ke Catatan**: Timpa atau masukkan lirik lagu langsung ke editor catatan untuk diedit, dipelajari, atau dicatat.
-   - **Sisipkan di Bawah**: Menambahkan lirik ke bagian bawah dokumen yang sedang aktif tanpa merusak teks yang sudah Anda ketik.
-   - **Salin ke Clipboard**: Salin lirik dalam 1 klik.
-   - **Ekspor File**: Simpan lirik sebagai file `.txt` atau file lirik `.lrc`.
+8. 📥 **1-Click Notes Integration & 3 Flexible Views**:
+   - Insert, append, copy, or export lyrics as `.txt` or `.lrc`.
+   - Switch between **Notes**, **Split View**, and **Lyrics Search** layouts.
 
-6. 🔀 **3 Mode Tampilan Fleksibel**:
-   - **📝 Catatan**: Tampilan penuh editor catatan bebas distraksi.
-   - **🔀 Dua Kolom (Split View)**: Editor catatan di sisi kiri dan pencarian lirik di sisi kanan secara berdampingan (dapat digeser ukurannya).
-   - **🔍 Cari Lirik**: Tampilan penuh untuk membaca dan mencari lirik lagu.
-
-7. 📝 **Fitur Lengkap Editor Catatan**:
-   - Buka, Simpan, dan Simpan Sebagai (`.txt`, `.lrc`, `.md`, dll.).
-   - Pengatur ukuran teks cepat (`A+` dan `A-`).
-   - Word Wrap (Bungkus Teks otomatis).
-   - Penghitung kata, karakter, dan baris otomatis di Status Bar.
-   - Peringatan saat ada perubahan yang belum disimpan sebelum keluar atau membuka dokumen baru.
+9. 📝 **Full Notepad Editor**:
+   - Open, Save, Save As (`.txt`, `.lrc`, `.md`, etc.), font size controls (`A+` / `A-`), Word Wrap, word/character/line counters, and unsaved-changes prompt.
 
 ---
 
-## ⌨️ Pintasan Keyboard (Shortcuts)
+## ⌨️ Keyboard Shortcuts
 
-| Shortcut | Fungsi |
+| Shortcut | Action |
 | :--- | :--- |
-| `Ctrl + M` / `F11` | Beralih antara **Mode Mini (Widget Lirik)** dan **Tampilan Penuh (Notepad)** |
-| `Ctrl + T` | Mengaktifkan / Menonaktifkan Always on Top (Pin) |
-| `Ctrl + F` | Langsung fokus ke kolom pencarian lirik |
-| `Ctrl + N` | Membuat dokumen catatan baru |
-| `Ctrl + O` | Membuka file teks dari komputer |
-| `Ctrl + S` | Menyimpan catatan |
-| `Ctrl + +` / `Ctrl + -` | Memperbesar / Memperkecil ukuran huruf editor |
+| `Ctrl + M` / `F11` | Toggle between **Mini Mode (Lyrics Widget)** and **Full Mode (Notepad)** |
+| `Ctrl + T` | Toggle Always on Top (Pin) |
+| `Ctrl + F` | Focus lyrics search box |
+| `Ctrl + N` | New note document |
+| `Ctrl + O` | Open text file |
+| `Ctrl + S` | Save note |
+| `Ctrl + +` / `Ctrl + -` | Increase / Decrease editor font size |
 
 ---
 
-## 🚀 Cara Menjalankan Aplikasi
+## 🚀 How to Run
 
-### Opsi 1: Menjalankan file `.exe` yang sudah siap
-Aplikasi telah selesai di-compile dan siap dijalankan langsung di folder:
-```text
-C:\Ladadidu\publish\Lyrinote.exe
-```
-Cukup *double-click* file `Lyrinote.exe` tersebut.
-
-### Opsi 2: Menjalankan via Terminal (.NET CLI)
-Buka PowerShell atau Command Prompt di folder ini (`C:\Ladadidu`), lalu jalankan:
+### Option 1: Run via Terminal (.NET CLI)
+Open PowerShell inside the `Ladadidu` folder and run:
 ```powershell
 dotnet run
 ```
 
+### Option 2: Build Release / Publish
+```powershell
+dotnet publish -c Release -o publish
+```
+Then launch `publish\Lyrinote.exe`.
+
 ---
 
-## 🛠 Arsitektur & Teknologi
+## 🛠 Tech Stack
 
-- **Bahasa & Framework**: C# / .NET 10 WPF (Windows Presentation Foundation)
-- **Desain UI**: Dark Fluent Theme, Custom WindowChrome (frameless draggable & resizable)
-- **Sumber Data Lirik**: [LRCLIB](https://lrclib.net/) REST API (Open-Source Lyrics Database)
-- **Format File**: UTF-8 Text (`.txt`), LRC Synced Lyrics (`.lrc`)
-
+- **Language & Framework**: C# / .NET 10 WPF (Windows Presentation Foundation)
+- **UI Design**: Dark Fluent Theme, Custom WindowChrome (frameless draggable & resizable)
+- **Lyrics Source**: [LRCLIB](https://lrclib.net/) REST API
+- **File Formats**: UTF-8 Text (`.txt`), Synced LRC Lyrics (`.lrc`)

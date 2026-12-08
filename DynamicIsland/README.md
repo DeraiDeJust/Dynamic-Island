@@ -1,6 +1,6 @@
 # 🏝️ Windows Dynamic Island - Lyrics & Media Player
 
-Aplikasi **Dynamic Island** untuk Windows dengan integrasi lirik lagu *real-time* (LRCLIB) dan kontrol pemutar musik otomatis (Spotify, YouTube, Apple Music, VLC) berbasis .NET 10 WPF.
+A **Dynamic Island** desktop application for Windows featuring real-time synchronized lyrics (**LRCLIB**) and automatic media player controls (Spotify, YouTube, Apple Music, VLC) built with **.NET 10 WPF**.
 
 ---
 
@@ -20,42 +20,42 @@ Aplikasi **Dynamic Island** untuk Windows dengan integrasi lirik lagu *real-time
 
 ---
 
-## ✨ Fitur Utama
+## ✨ Key Features
 
-### 1. 🪟 Desain Top-Notch Dynamic Island
-* Menempel langsung di tepi paling atas monitor (*top bezel*), presisi di tengah layar secara simetris (serta mendukung mode *floating pill*).
-* Mode *Always-on-Top* melayang di atas semua aplikasi.
-* Desain hitam obsidian dengan *concave top ears*, *drop shadow*, dan *aurora ambient glow*.
+### 1. 🪟 Top-Notch Dynamic Island Design
+* Docks symmetrically along the top edge of the monitor (*top bezel*), with support for *floating pill* mode.
+* *Always-on-Top* overlay floating above other applications.
+* Obsidian black surface with concave top ears, drop shadow, and animated aurora ambient glow.
 
-### 2. 🔄 Tiga Tahapan Interaksi (3-State Morphing)
+### 2. 🔄 Three Interaction States (3-State Morphing)
 
 1. **State 1 (Compact Idle Companion — `100 × 26`)**:
-   * Menampilkan sepasang mata digital ekspresif (`Sleep`, `Standby`, `Drowsy`, `Happy`, `Wink`, `Shocked`) lengkap dengan partikel mikro (`Zzz`, `✦`, `♥`, tetes keringat).
+   * Displays expressive digital eyes (`Sleep`, `Standby`, `Drowsy`, `Happy`, `Wink`, `Shocked`) along with micro-particles (`Zzz`, `✦`, `♥`, sweatdrop).
 2. **State 2 (Playing & Lyrics Pill — `320 × 46`)**:
-   * Saat musik diputar, island melebar halus menampilkan lirik aktif hingga 2 baris (*auto-wrap*) dan *4-bar wave equalizer*.
+   * Automatically expands when media plays to show up to 2 lines of auto-wrapped active lyrics and a 4-bar animated wave equalizer.
 3. **State 3 (Full Player & 3-Line Lyrics — `490 × 100`)**:
-   * **Kolom Kiri**:
-     * Cover album HD (klik untuk melipat kembali ke State 1).
-     * Judul lagu + Artis/Album dengan *auto-marquee*.
-     * Bilah durasi *interactive scrubber* (`01:40` ──●── `-03:04`).
-     * Tombol pemutar: `Fold`, `Previous`, `Play/Pause`, `Next`, serta koreksi sinkronisasi waktu `-3s` / `+3s`.
-   * **Kolom Kanan (3-Line Synced Lyrics)**:
-     * Baris 1: Lirik sebelumnya (redup, dapat diklik untuk menyelaraskan waktu).
-     * Baris 2: Lirik yang sedang dinyanyikan (putih tebal menyala).
-     * Baris 3: Lirik berikutnya (redup, dapat diklik untuk lompat/sinkronisasi).
+   * **Left Column**:
+     * HD album cover art (click to fold back to State 1).
+     * Track title + artist/album with *auto-marquee*.
+     * Interactive progress scrubber (`01:40` ──●── `-03:04`).
+     * Playback controls: `Fold`, `Previous`, `Play/Pause`, `Next`, plus `-3s` / `+3s` time sync buttons.
+   * **Right Column (3-Line Synced Lyrics)**:
+     * Line 1: Previous lyric line (dimmed, clickable to sync).
+     * Line 2: Currently active lyric line (bright bold white).
+     * Line 3: Next lyric line (dimmed, clickable to jump/sync).
 
 ---
 
-## 🚀 Cara Menjalankan
+## 🚀 How to Run
 
-### Opsi 1: Menjalankan via Terminal (.NET CLI)
-Buka PowerShell di folder `DynamicIsland`:
+### Option 1: Run via Terminal (.NET CLI)
+Open PowerShell inside the `DynamicIsland` folder:
 ```powershell
 dotnet run
 ```
 
-### Opsi 2: Build Release / Publish
+### Option 2: Build Release / Publish
 ```powershell
 dotnet publish -c Release -o publish
 ```
-Lalu jalankan `publish\DynamicIsland.exe`.
+Then launch `publish\DynamicIsland.exe`.
